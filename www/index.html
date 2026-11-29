@@ -86,7 +86,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="tabs"><button class="tab on" id="t-all">Tümü</button><button class="tab" id="t-fav">Favoriler</button></div>
 <div id="cnt"></div>
 <div id="list"></div>
-<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 15</div>
+<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 18</div>
 <input type="file" id="fb" accept="image/*" multiple hidden>
 </main>
 <div id="ed"><div class="edc"><b>Kitabı düzenle</b>
@@ -156,7 +156,7 @@ function render(){
   return `<article class="book"><button class="heart${b.fav?" on":""}" data-fav="${b.id}" aria-label="Favori"><svg class="ic"><use href="#i-heart"/></svg></button><div class="cvs">${front}${b.frontAlt&&!b.fimg&&b.front?'<div class="ab">başka baskı</div>':""}${back}</div><div class="bd">
   <div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)||"Yazar bilinmiyor"}${b.pages?" · "+(b.pagesSrc==="elle girildi"?"":"≈")+b.pages+" sayfa":""}</div>${tag}${d}${rev}
   <div class="acts"><button class="mini" data-id="${b.id}" data-side="f"><svg class="ic"><use href="#i-cam"/></svg>Ön kapak</button><button class="mini" data-id="${b.id}" data-side="b"><svg class="ic"><use href="#i-cam"/></svg>Arka kapak</button>
-  <a class="mini ghost" target="_blank" href="${gi(k+" kitap kapağı")}">Kapak ara</a><button class="mini ghost" data-rev="${b.id}">${b.rev?"Yorumları yenile":"1000Kitap yorumları"}</button><button class="mini ghost" data-edit="${b.id}">Düzenle</button></div></div></article>`}).join("");
+  <a class="mini ghost" target="_blank" href="${gi(k+" kitap kapağı")}">Kapak ara</a><a class="mini ghost" target="_blank" href="https://duckduckgo.com/?q=${encodeURIComponent("\\ site:1000kitap.com/kitap "+(cleanT(b.title)||b.title)+" "+(b.author||""))}">1000Kitap yorumları</a><button class="mini ghost" data-edit="${b.id}">Düzenle</button></div></div></article>`}).join("");
 }
 function shrink(src,max=1600,q=.85){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q).split(",")[1])};i.onerror=no;i.src=src})}
 const toDataUrl=async u=>{const b=await (await fetch(u)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
@@ -300,28 +300,6 @@ const http=async url=>{
  if(H){const r=await H.get({url,headers:hd,responseType:"text"});if(r.status>=400)throw new Error("HTTP "+r.status);return typeof r.data==="string"?r.data:JSON.stringify(r.data)}
  const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
 };
-async function findKUrl(b){
- const q="site:1000kitap.com/kitap "+b.title+" "+(b.author||"");let err="";
- for(const e of ["https://html.duckduckgo.com/html/?q=","https://www.bing.com/search?q="]){
-  try{const h=(await http(e+encodeURIComponent(q))).replace(/%3A/gi,":").replace(/%2F/gi,"/");
-   const m=[...h.matchAll(/1000kitap\.com\/kitap\/([A-Za-z0-9\-_%.]+?--\d+)/g)].map(x=>x[1]);
-   if(m.length){const t=tr2(b.title).split(" ")[0];return "https://1000kitap.com/kitap/"+(m.find(x=>tr2(x.replace(/--\d+$/,"")).startsWith(t))||m[0])}
-   err="sonuç yok"}catch(x){err=e.split("/")[2]+": "+x.message}
- }
- throw new Error("Kitap sayfası bulunamadı ("+err+")");
-}
-async function loadReviews(b){
- $("st").textContent="1000Kitap sayfası aranıyor…";
- const url=b.kUrl||await findKUrl(b);b.kUrl=url;
- $("st").textContent="Yorumlar okunuyor…";
- let h=(await http(url)).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g,"\n").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n");
- const i=Math.max(0,h.indexOf("Yorumlar ve İncelemeler")),txt=h.slice(i,i+7000);
- if(txt.length<200)throw new Error("Sayfada yorum metni bulunamadı");
- $("st").textContent="Yorumlar özetleniyor…";
- const t=await gemRetry([{text:'Aşağıda 1000Kitap sitesinden "'+b.title+'" kitabı için okur yorumlarını içeren ham sayfa metni var. Okurların genel izlenimini Türkiye Türkçesiyle en fazla 3 kısa madde halinde özetle (beğenilenler, eleştirilenler, kimlere önerildiği). Yorumlardan cümle alıntılama, kullanıcı adı yazma. Okur yorumu yoksa sadece "Yorum bulunamadı." yaz. Her maddeyi "• " ile başlat.\n\n'+txt}],false);
- b.rev={t:t.trim().slice(0,700),url};
-}
-async function getRev(b){try{await loadReviews(b);save();render();$("st").textContent="Yorumlar eklendi."}catch(e){$("st").textContent="Yorumlar alınamadı: "+((e&&e.message)||e)}}
 async function process(urls){
  let n=0,found=0;const added=[];
  for(const [i,u] of urls.entries()){
@@ -382,7 +360,7 @@ async function coverPhoto(id,side){
  $("alt2").style.display="block";
 }
 $("list").addEventListener("error",ev=>{const i=ev.target;if(!i||i.tagName!=="IMG"||!i.classList.contains("cv")||i.classList.contains("sm"))return;const d=document.createElement("div");d.className="cv ph";d.style.background=i.dataset.bg;d.textContent=i.dataset.t;i.replaceWith(d)},true);
-$("list").onclick=e=>{const ed=e.target.closest("[data-edit]");if(ed){openEdit(ed.dataset.edit,ed.dataset.focus);return}const fv=e.target.closest("button[data-fav]");if(fv){const b=books.find(x=>x.id===fv.dataset.fav);if(b){b.fav=!b.fav;save();render()}return}const rv=e.target.closest("button[data-rev]");if(rv){const b=books.find(x=>x.id===rv.dataset.rev);if(b)getRev(b);return}const t=e.target.closest("button[data-id]");if(t)return coverPhoto(t.dataset.id,t.dataset.side);const d=e.target.closest(".d");if(d)d.classList.toggle("open")};
+$("list").onclick=e=>{const ed=e.target.closest("[data-edit]");if(ed){openEdit(ed.dataset.edit,ed.dataset.focus);return}const fv=e.target.closest("button[data-fav]");if(fv){const b=books.find(x=>x.id===fv.dataset.fav);if(b){b.fav=!b.fav;save();render()}return}const t=e.target.closest("button[data-id]");if(t)return coverPhoto(t.dataset.id,t.dataset.side);const d=e.target.closest(".d");if(d)d.classList.toggle("open")};
 $("fc2").onchange=async e=>{const f=e.target.files[0];e.target.value="";$("alt2").style.display="none";if(f&&pending)setCover(pending.id,pending.side,await toDataUrl(URL.createObjectURL(f)))};
 let editId=null,delArm=false;
 function openEdit(id,f){
