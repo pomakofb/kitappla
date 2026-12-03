@@ -86,7 +86,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="tabs"><button class="tab on" id="t-all">Tümü</button><button class="tab" id="t-fav">Favoriler</button></div>
 <div id="cnt"></div>
 <div id="list"></div>
-<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 18</div>
+<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 19</div>
 <input type="file" id="fb" accept="image/*" multiple hidden>
 </main>
 <div id="ed"><div class="edc"><b>Kitabı düzenle</b>
@@ -156,7 +156,7 @@ function render(){
   return `<article class="book"><button class="heart${b.fav?" on":""}" data-fav="${b.id}" aria-label="Favori"><svg class="ic"><use href="#i-heart"/></svg></button><div class="cvs">${front}${b.frontAlt&&!b.fimg&&b.front?'<div class="ab">başka baskı</div>':""}${back}</div><div class="bd">
   <div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)||"Yazar bilinmiyor"}${b.pages?" · "+(b.pagesSrc==="elle girildi"?"":"≈")+b.pages+" sayfa":""}</div>${tag}${d}${rev}
   <div class="acts"><button class="mini" data-id="${b.id}" data-side="f"><svg class="ic"><use href="#i-cam"/></svg>Ön kapak</button><button class="mini" data-id="${b.id}" data-side="b"><svg class="ic"><use href="#i-cam"/></svg>Arka kapak</button>
-  <a class="mini ghost" target="_blank" href="${gi(k+" kitap kapağı")}">Kapak ara</a><a class="mini ghost" target="_blank" href="https://duckduckgo.com/?q=${encodeURIComponent("\\ site:1000kitap.com/kitap "+(cleanT(b.title)||b.title)+" "+(b.author||""))}">1000Kitap yorumları</a><button class="mini ghost" data-edit="${b.id}">Düzenle</button></div></div></article>`}).join("");
+  <a class="mini ghost" target="_blank" href="${gi(k+" kitap kapağı")}">Kapak ara</a><a class="mini ghost" target="_blank" href="https://www.google.com/search?hl=tr&btnI=1&q=${encodeURIComponent("site:1000kitap.com/kitap "+(cleanT(b.title)||b.title)+" "+(b.author||""))}">1000Kitap yorumları</a><button class="mini ghost" data-edit="${b.id}">Düzenle</button></div></div></article>`}).join("");
 }
 function shrink(src,max=1600,q=.85){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q).split(",")[1])};i.onerror=no;i.src=src})}
 const toDataUrl=async u=>{const b=await (await fetch(u)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
