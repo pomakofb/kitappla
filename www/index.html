@@ -106,7 +106,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="tabs"><button class="tab on" id="t-all">Tümü</button><button class="tab" id="t-fav">Favoriler</button></div>
 <div id="cnt"></div>
 <div id="list"></div>
-<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 22</div>
+<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 24</div>
 <input type="file" id="fb" accept="image/*" multiple hidden>
 <input type="file" id="fr" accept=".json,application/json,text/plain" hidden>
 </main>
@@ -164,7 +164,7 @@ function menuView(v,arg){
    +mrow("theme","i-sun","Görünüm",THEMES[meta.theme||"auto"])
    +mrow("test","i-plug","Bağlantıyı test et","")
    +mrow("clear","i-broom","Önbelleği sıfırla","Model listesini yeniden al")
-   +mrow("about","i-info","Hakkında","Sürüm 22")
+   +mrow("about","i-info","Hakkında","Sürüm 24")
    +'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
  }else if(v==="lists"){
   h='<div class="mh"><b>Listelerim</b></div>'+meta.lists.map(l=>`<button class="mrow${l.id===meta.active?" act":""}" data-m="go" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#${l.id===meta.active?"i-check":"i-book"}"/></svg></span><span><b>${ea(l.name)}</b><small>${l.id===meta.active?books.length:(l.n||0)} kitap</small></span></button>`).join("")+'<div class="mbtns">'+back+'<button class="mbtn" data-m="new">+ Yeni liste</button></div>';
@@ -188,7 +188,7 @@ function menuView(v,arg){
   const top=(f)=>{const m={};books.forEach(b=>{const k=(b[f]||"").trim();if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>ea(x[0])+" ("+x[1]+")").join(", ")||"—"};
   h='<div class="mh"><b>İstatistikler</b><span>'+ea(L.name)+'</span></div><div class="mst"><div><b>'+n+'</b><span>kitap</span></div><div><b>'+fv+'</b><span>favori</span></div><div><b>'+pg.toLocaleString("tr-TR")+'</b><span>toplam sayfa (≈)</span></div><div><b>'+wc+'/'+n+'</b><span>kapağı olan</span></div></div><div class="mtop"><b>En çok yazar:</b> '+top("author")+'<br><b>En çok yayınevi:</b> '+top("publisher")+'<br><b>Sayfa sayısı bilinen:</b> '+wp+'/'+n+' · <b>Özeti olan:</b> '+wd+'/'+n+'</div><div class="mbtns">'+back+'</div>';
  }else if(v==="about"){
-  h='<div class="mh"><b>Kitappla</b><span>Sürüm 22</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
+  h='<div class="mh"><b>Kitappla</b><span>Sürüm 24</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
  }else if(v==="merge"){
   const o=meta.lists.filter(l=>l.id!==meta.active);
   h='<div class="mh"><b>Listeleri birleştir</b></div><div class="mmsg">Seçtiğin listenin kitapları <b>'+ea(L.name)+'</b> listesine eklenir. Aynı kitaptan (ad + yazar) varsa tekrar eklenmez.</div>'+o.map(l=>`<button class="mrow" data-m="merge-ok" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#i-merge"/></svg></span><span><b>${ea(l.name)}</b><small>${l.n||0} kitap</small></span></button>`).join("")+'<label class="mmsg" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mg-del" style="width:auto"'+(mgDel?" checked":"")+'>Birleştirdikten sonra seçilen listeyi sil</label><div class="mbtns">'+back+'</div>';
@@ -309,6 +309,7 @@ async function runTest(report){
 const P=n=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n];
 const esc=s=>{const d=document.createElement("div");d.textContent=s||"";return d.innerHTML};
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const gl=b=>"https://www.google.com/search?hl=tr&btnI=1&q="+encodeURIComponent("site:1000kitap.com/kitap "+(cleanT(b.title)||b.title)+" "+(b.author||""));
 const gi=q=>"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q);
 function render(){
  const q=$("q").value.toLowerCase();
@@ -332,7 +333,7 @@ function render(){
   return `<article class="book"><button class="heart${b.fav?" on":""}" data-fav="${b.id}" aria-label="Favori"><svg class="ic"><use href="#i-heart"/></svg></button><div class="cvs">${front}${b.frontAlt&&!b.fimg&&b.front?'<div class="ab">başka baskı</div>':""}${back}</div><div class="bd">
   <div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)||"Yazar bilinmiyor"}${b.pages?" · "+(b.pagesSrc==="elle girildi"?"":"≈")+b.pages+" sayfa":""}</div>${tag}${d}${rev}
   <div class="acts"><button class="mini" data-id="${b.id}" data-side="f"><svg class="ic"><use href="#i-cam"/></svg>Ön kapak</button><button class="mini" data-id="${b.id}" data-side="b"><svg class="ic"><use href="#i-cam"/></svg>Arka kapak</button>
-  <a class="mini ghost" target="_blank" href="${gi(k+" kitap kapağı")}">Kapak ara</a><a class="mini ghost" target="_blank" href="${proxy()}/go?t=${encodeURIComponent(cleanT(b.title)||b.title)}&a=${encodeURIComponent(b.author||"")}">1000Kitap yorumları</a><button class="mini ghost" data-mv="${b.id}">Taşı</button><button class="mini ghost" data-edit="${b.id}">Düzenle</button></div></div></article>`}).join("");
+  <a class="mini ghost" target="_blank" href="${gi(k+" kitap kapağı")}">Kapak ara</a><a class="mini ghost" target="_blank" data-kb="${b.id}" href="${gl(b)}">1000Kitap yorumları</a><button class="mini ghost" data-mv="${b.id}">Taşı</button><button class="mini ghost" data-edit="${b.id}">Düzenle</button></div></div></article>`}).join("");
 }
 function shrink(src,max=1600,q=.85){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q).split(",")[1])};i.onerror=no;i.src=src})}
 const toDataUrl=async u=>{const b=await (await fetch(u)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
@@ -476,6 +477,25 @@ const http=async url=>{
  if(H){const r=await H.get({url,headers:hd,responseType:"text"});if(r.status>=400)throw new Error("HTTP "+r.status);return typeof r.data==="string"?r.data:JSON.stringify(r.data)}
  const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
 };
+const kcand=h=>{
+ const t=String(h||"").replace(/&amp;/g,"&"),srcs=[t,t.replace(/<[^>]+>/g,"")],out=[];
+ const re2=/[?&]u=a1([A-Za-z0-9_-]+)/g;let m;
+ while((m=re2.exec(t))){try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";srcs.push(atob(b))}catch(e){}}
+ const re=/1000kitap\.com(?:\/|%2F|\s*›\s*)kitap(?:\/|%2F|\s*›\s*)([a-z0-9-]+--\d+)/gi;
+ for(const x of srcs){re.lastIndex=0;while((m=re.exec(x))){const v=m[1].toLowerCase();if(!out.includes(v))out.push(v)}}
+ return out;
+};
+const kbest=(list,title)=>{const s=tr2(title).replace(/ /g,"-"),base=x=>x.replace(/--\d+$/,"");if(!s||!list.length)return list[0]||null;return list.find(x=>base(x)===s)||list.find(x=>base(x).startsWith(s))||list.find(x=>base(x).includes(s))||list[0]};
+const openUrl=u=>{let w=null;try{w=window.open(u,"_blank")}catch(e){}if(!w)location.href=u};
+async function open1000(b,fallback){
+ if(!b)return openUrl(fallback);
+ const T=cleanT(b.title)||b.title,q="site:1000kitap.com/kitap "+T+" "+(b.author||""),en=encodeURIComponent(q);
+ $("st").textContent="1000Kitap sayfası aranıyor…";
+ for(const u of["https://html.duckduckgo.com/html/?kl=tr-tr&q="+en,"https://www.bing.com/search?setlang=tr&cc=TR&q="+en]){
+  try{const f=kbest(kcand(await http(u)),T);if(f){$("st").textContent="";return openUrl("https://1000kitap.com/kitap/"+f)}}catch(e){}
+ }
+ $("st").textContent="";openUrl(fallback);
+}
 let working=0;
 async function process(urls){working++;try{await processInner(urls)}finally{working--}}
 async function processInner(urls){
@@ -538,7 +558,7 @@ async function coverPhoto(id,side){
  $("alt2").style.display="block";
 }
 $("list").addEventListener("error",ev=>{const i=ev.target;if(!i||i.tagName!=="IMG"||!i.classList.contains("cv")||i.classList.contains("sm"))return;const d=document.createElement("div");d.className="cv ph";d.style.background=i.dataset.bg;d.textContent=i.dataset.t;i.replaceWith(d)},true);
-$("list").onclick=e=>{const mvb=e.target.closest("[data-mv]");if(mvb){mvId=mvb.dataset.mv;mvOp="move";openMenu("mv");return}const ed=e.target.closest("[data-edit]");if(ed){openEdit(ed.dataset.edit,ed.dataset.focus);return}const fv=e.target.closest("button[data-fav]");if(fv){const b=books.find(x=>x.id===fv.dataset.fav);if(b){b.fav=!b.fav;save();render()}return}const t=e.target.closest("button[data-id]");if(t)return coverPhoto(t.dataset.id,t.dataset.side);const d=e.target.closest(".d");if(d)d.classList.toggle("open")};
+$("list").onclick=e=>{const kb=e.target.closest("[data-kb]");if(kb){e.preventDefault();open1000(books.find(x=>x.id===kb.dataset.kb),kb.href);return}const mvb=e.target.closest("[data-mv]");if(mvb){mvId=mvb.dataset.mv;mvOp="move";openMenu("mv");return}const ed=e.target.closest("[data-edit]");if(ed){openEdit(ed.dataset.edit,ed.dataset.focus);return}const fv=e.target.closest("button[data-fav]");if(fv){const b=books.find(x=>x.id===fv.dataset.fav);if(b){b.fav=!b.fav;save();render()}return}const t=e.target.closest("button[data-id]");if(t)return coverPhoto(t.dataset.id,t.dataset.side);const d=e.target.closest(".d");if(d)d.classList.toggle("open")};
 $("fc2").onchange=async e=>{const f=e.target.files[0];e.target.value="";$("alt2").style.display="none";if(f&&pending)setCover(pending.id,pending.side,await toDataUrl(URL.createObjectURL(f)))};
 let editId=null,delArm=false;
 function openEdit(id,f){
