@@ -106,7 +106,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="tabs"><button class="tab on" id="t-all">Tümü</button><button class="tab" id="t-fav">Favoriler</button></div>
 <div id="cnt"></div>
 <div id="list"></div>
-<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 26</div>
+<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 27</div>
 <input type="file" id="fb" accept="image/*" multiple hidden>
 <input type="file" id="fr" accept=".json,application/json,text/plain" hidden>
 </main>
@@ -164,7 +164,7 @@ function menuView(v,arg){
    +mrow("theme","i-sun","Görünüm",THEMES[meta.theme||"auto"])
    +mrow("test","i-plug","Bağlantıyı test et","")
    +mrow("clear","i-broom","Önbelleği sıfırla","Model listesini yeniden al")
-   +mrow("about","i-info","Hakkında","Sürüm 26")
+   +mrow("about","i-info","Hakkında","Sürüm 27")
    +'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
  }else if(v==="lists"){
   h='<div class="mh"><b>Listelerim</b></div>'+meta.lists.map(l=>`<button class="mrow${l.id===meta.active?" act":""}" data-m="go" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#${l.id===meta.active?"i-check":"i-book"}"/></svg></span><span><b>${ea(l.name)}</b><small>${l.id===meta.active?books.length:(l.n||0)} kitap</small></span></button>`).join("")+'<div class="mbtns">'+back+'<button class="mbtn" data-m="new">+ Yeni liste</button></div>';
@@ -188,7 +188,7 @@ function menuView(v,arg){
   const top=(f)=>{const m={};books.forEach(b=>{const k=(b[f]||"").trim();if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>ea(x[0])+" ("+x[1]+")").join(", ")||"—"};
   h='<div class="mh"><b>İstatistikler</b><span>'+ea(L.name)+'</span></div><div class="mst"><div><b>'+n+'</b><span>kitap</span></div><div><b>'+fv+'</b><span>favori</span></div><div><b>'+pg.toLocaleString("tr-TR")+'</b><span>toplam sayfa (≈)</span></div><div><b>'+wc+'/'+n+'</b><span>kapağı olan</span></div></div><div class="mtop"><b>En çok yazar:</b> '+top("author")+'<br><b>En çok yayınevi:</b> '+top("publisher")+'<br><b>Sayfa sayısı bilinen:</b> '+wp+'/'+n+' · <b>Özeti olan:</b> '+wd+'/'+n+'</div><div class="mbtns">'+back+'</div>';
  }else if(v==="about"){
-  h='<div class="mh"><b>Kitappla</b><span>Sürüm 26</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
+  h='<div class="mh"><b>Kitappla</b><span>Sürüm 27</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
  }else if(v==="merge"){
   const o=meta.lists.filter(l=>l.id!==meta.active);
   h='<div class="mh"><b>Listeleri birleştir</b></div><div class="mmsg">Seçtiğin listenin kitapları <b>'+ea(L.name)+'</b> listesine eklenir. Aynı kitaptan (ad + yazar) varsa tekrar eklenmez.</div>'+o.map(l=>`<button class="mrow" data-m="merge-ok" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#i-merge"/></svg></span><span><b>${ea(l.name)}</b><small>${l.n||0} kitap</small></span></button>`).join("")+'<label class="mmsg" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mg-del" style="width:auto"'+(mgDel?" checked":"")+'>Birleştirdikten sonra seçilen listeyi sil</label><div class="mbtns">'+back+'</div>';
@@ -488,30 +488,41 @@ const kcand=h=>{
 const kbest=(list,title)=>{const s=tr2(title).replace(/ /g,"-"),base=x=>x.replace(/--\d+$/,"");if(!s||!list.length)return list[0]||null;return list.find(x=>base(x)===s)||list.find(x=>base(x).startsWith(s))||list.find(x=>base(x).includes(s))||list[0]};
 const openUrl=u=>{let w=null;try{w=window.open(u,"_blank")}catch(e){}if(!w)location.href=u};
 const MUA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
-const hget=async(url,nr)=>{const H=P("CapacitorHttp");if(!H)throw new Error("HTTP eklentisi yok");return await H.get({url,headers:{"User-Agent":MUA,"Accept-Language":"tr-TR,tr;q=0.9"},responseType:"text",disableRedirects:!!nr})};
-async function lucky(u){
- let url=u;
+const LUA="Lynx/2.9.0 libwww-FM/2.14 SSL-MM/1.4.1 OpenSSL/3.0.0",GCK="CONSENT=YES+cb; SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTUtMF9SQzIaAmVuIAEaBgiAo_CmBg";
+const hget=async(url,nr,ua,ck)=>{const H=P("CapacitorHttp");if(!H)throw new Error("HTTP eklentisi yok");const h={"User-Agent":ua||MUA,"Accept-Language":"tr-TR,tr;q=0.9","Accept":"text/html,application/xhtml+xml"};if(ck)h.Cookie=ck;return await H.get({url,headers:h,responseType:"text",disableRedirects:!!nr,connectTimeout:12000,readTimeout:12000})};
+const bodyOf=r=>typeof r.data==="string"?r.data:JSON.stringify(r.data||"");
+async function lucky(u,ua){
+ let url=u,last="";
  for(let i=0;i<5;i++){
-  const r=await hget(url,true),h=r.headers||{},loc=h.Location||h.location;
+  const r=await hget(url,true,ua,GCK),h=r.headers||{},loc=h.Location||h.location;
   if(r.status>=300&&r.status<400&&loc){
    const full=new URL(loc,url).href;let d=full;try{d=decodeURIComponent(full)}catch(e){}
    const f=kcand(d).concat(kcand(full));if(f.length)return f[0];url=full;continue;
   }
-  const f=kcand(typeof r.data==="string"?r.data:"");if(f.length)return f[0];
-  throw new Error("HTTP "+r.status);
+  const t=bodyOf(r),f=kcand(t);if(f.length)return f[0];
+  throw new Error("HTTP "+r.status+", "+t.length+" bayt, adres yok");
  }
  throw new Error("döngü");
 }
+async function srch(url,ua,ck){const r=await hget(url,false,ua,ck),t=bodyOf(r),l=kcand(t);if(l.length)return l;throw new Error("HTTP "+r.status+", "+t.length+" bayt, sonuç yok")}
 async function open1000(b,fallback){
  if(!b)return openUrl(fallback);
  const T=cleanT(b.title)||b.title,q="site:1000kitap.com/kitap "+T+" "+(b.author||""),en=encodeURIComponent(q),why=[];
  const go1=f=>{$("st").textContent="";openUrl("https://1000kitap.com/kitap/"+f)};
- $("st").textContent="1000Kitap sayfası aranıyor…";
- try{go1(await lucky(fallback));return}catch(e){why.push("Google: "+((e&&e.message)||e))}
- for(const [n,u] of [["DDG","https://html.duckduckgo.com/html/?kl=tr-tr&q="+en],["Bing","https://www.bing.com/search?setlang=tr&cc=TR&q="+en]]){
-  try{const l=kcand(await http(u));if(l.length){go1(kbest(l,T));return}why.push(n+": sonuç yok")}catch(e){why.push(n+": "+((e&&e.message)||e))}
+ const steps=[
+  ["Google 1",async()=>lucky(fallback,MUA)],
+  ["Google 2",async()=>lucky(fallback,LUA)],
+  ["Google 3",async()=>kbest(await srch("https://www.google.com/search?hl=tr&num=10&q="+en,LUA,GCK),T)],
+  ["Mojeek",async()=>kbest(await srch("https://www.mojeek.com/search?q="+en,MUA),T)],
+  ["Brave",async()=>kbest(await srch("https://search.brave.com/search?q="+en,MUA),T)],
+  ["DDG",async()=>kbest(await srch("https://html.duckduckgo.com/html/?kl=tr-tr&q="+en,MUA),T)],
+  ["Bing",async()=>kbest(await srch("https://www.bing.com/search?setlang=tr&cc=TR&q="+en,MUA),T)]
+ ];
+ for(const [n,fn] of steps){
+  $("st").textContent="1000Kitap sayfası aranıyor… ("+n+")";
+  try{const f=await fn();if(f){go1(f);return}why.push(n+": sonuç yok")}catch(e){why.push(n+": "+((e&&e.message)||e))}
  }
- $("st").textContent="Doğrudan bağlantı bulunamadı ("+why.join("; ")+"). Google açılıyor…";
+ $("st").textContent="Doğrudan bağlantı bulunamadı → "+why.join(" | ")+". Google açılıyor…";
  openUrl(fallback);
 }
 let working=0;
