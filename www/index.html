@@ -232,6 +232,7 @@ html[data-design=sinema] #list>.book{margin-top:0}
 <div class="pk" id="alt" style="display:none">Kamera (alternatif)<input type="file" id="fc" accept="image/*" capture="environment"></div>
 <div class="chips">
 <button class="chip" id="fill"><svg class="ic"><use href="#i-re"/></svg>Bilgileri tamamla</button>
+<button class="chip" id="resp"><svg class="ic"><use href="#i-book"/></svg>Sırtları yeniden tara</button>
 </div>
 <div class="pk" id="alt2" style="display:none">Kapak fotoğrafı seç / çek (alternatif)<input type="file" id="fc2" accept="image/*"></div>
 <div id="st"></div>
@@ -239,7 +240,7 @@ html[data-design=sinema] #list>.book{margin-top:0}
 <div class="tabs"><button class="tab on" id="t-all">Tümü</button><button class="tab" id="t-fav">Favoriler</button></div>
 <div id="cnt"></div>
 <div id="list"></div>
-<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 33</div>
+<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 34</div>
 <input type="file" id="fb" accept="image/*" multiple hidden>
 <input type="file" id="fr" accept=".json,application/json,text/plain" hidden>
 </main>
@@ -311,7 +312,7 @@ function menuView(v,arg){
    +mrow("theme","i-sun","Görünüm (açık/koyu)",THEMES[meta.theme||"auto"])
    +mrow("test","i-plug","Bağlantıyı test et","")
    +mrow("clear","i-broom","Önbelleği sıfırla","Model listesini yeniden al")
-   +mrow("about","i-info","Hakkında","Sürüm 33")
+   +mrow("about","i-info","Hakkında","Sürüm 34")
    +'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
  }else if(v==="lists"){
   h='<div class="mh"><b>Listelerim</b></div>'+meta.lists.map(l=>`<button class="mrow${l.id===meta.active?" act":""}" data-m="go" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#${l.id===meta.active?"i-check":"i-book"}"/></svg></span><span><b>${ea(l.name)}</b><small>${l.id===meta.active?books.length:(l.n||0)} kitap</small></span></button>`).join("")+'<div class="mbtns">'+back+'<button class="mbtn" data-m="new">+ Yeni liste</button></div>';
@@ -325,7 +326,7 @@ function menuView(v,arg){
  }else if(v==="sort"){
   h='<div class="mh"><b>Sırala</b></div>'+Object.keys(SORTS).map(k=>`<button class="mrow${(meta.sort||"added")===k?" act":""}" data-m="sort-set" data-v="${k}"><span class="mi"><svg class="ic"><use href="#${(meta.sort||"added")===k?"i-check":"i-sort"}"/></svg></span><span><b>${SORTS[k]}</b></span></button>`).join("")+'<div class="mbtns">'+back+'</div>';
  }else if(v==="add"){
-  h='<div class="mh"><b>Kitap ekle</b></div>'+mrow("add-gal","i-img","Galeriden ekle","Sırt fotoğrafı seç")+mrow("add-cam","i-cam","Kamera","Fotoğraf çek")+mrow("add-fill","i-re","Bilgileri tamamla","Eksik kapak, sayfa ve özetleri bul")+'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
+  h='<div class="mh"><b>Kitap ekle</b></div>'+mrow("add-gal","i-img","Galeriden ekle","Sırt fotoğrafı seç")+mrow("add-cam","i-cam","Kamera","Fotoğraf çek")+mrow("add-fill","i-re","Bilgileri tamamla","Eksik kapak, sayfa ve özetleri bul")+mrow("add-rs","i-book","Sırtları yeniden tara","Eksik sırt görüntülerini fotoğraftan tamamla")+'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
  }else if(v==="bk"){
   const bk=books.find(x=>x.id===arg);if(!bk){closeMenu();return}
   h='<div class="mh"><b>'+ea(bk.title)+'</b></div>'+mrow("bk-f","i-cam","Ön kapak fotoğrafı","")+mrow("bk-b","i-cam","Arka kapak fotoğrafı","")+mrow("bk-s","i-q","Kapak ara","Google görsellerde")+mrow("bk-mv","i-merge","Başka listeye taşı / kopyala","")+mrow("bk-ed","i-save","Düzenle","Ad, yazar, yayınevi, sayfa, bilgi")+'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
@@ -343,7 +344,7 @@ function menuView(v,arg){
   const top=(f)=>{const m={};books.forEach(b=>{const k=(b[f]||"").trim();if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>ea(x[0])+" ("+x[1]+")").join(", ")||"—"};
   h='<div class="mh"><b>İstatistikler</b><span>'+ea(L.name)+'</span></div><div class="mst"><div><b>'+n+'</b><span>kitap</span></div><div><b>'+fv+'</b><span>favori</span></div><div><b>'+pg.toLocaleString("tr-TR")+'</b><span>toplam sayfa (≈)</span></div><div><b>'+wc+'/'+n+'</b><span>kapağı olan</span></div></div><div class="mtop"><b>En çok yazar:</b> '+top("author")+'<br><b>En çok yayınevi:</b> '+top("publisher")+'<br><b>Sayfa sayısı bilinen:</b> '+wp+'/'+n+' · <b>Özeti olan:</b> '+wd+'/'+n+'</div><div class="mbtns">'+back+'</div>';
  }else if(v==="about"){
-  h='<div class="mh"><b>Kitappla</b><span>Sürüm 33</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
+  h='<div class="mh"><b>Kitappla</b><span>Sürüm 34</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
  }else if(v==="merge"){
   const o=meta.lists.filter(l=>l.id!==meta.active);
   h='<div class="mh"><b>Listeleri birleştir</b></div><div class="mmsg">Seçtiğin listenin kitapları <b>'+ea(L.name)+'</b> listesine eklenir. Aynı kitaptan (ad + yazar) varsa tekrar eklenmez.</div>'+o.map(l=>`<button class="mrow" data-m="merge-ok" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#i-merge"/></svg></span><span><b>${ea(l.name)}</b><small>${l.n||0} kitap</small></span></button>`).join("")+'<label class="mmsg" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mg-del" style="width:auto"'+(mgDel?" checked":"")+'>Birleştirdikten sonra seçilen listeyi sil</label><div class="mbtns">'+back+'</div>';
@@ -392,6 +393,7 @@ mnc.onclick=e=>{
  if(m==="add-gal"){closeMenu();$("gal").click();return}
  if(m==="add-cam"){closeMenu();$("cam").click();return}
  if(m==="add-fill"){closeMenu();$("fill").click();return}
+ if(m==="add-rs"){closeMenu();$("resp").click();return}
  if(m==="bk-f"){closeMenu();coverPhoto(bkId,"f");return}
  if(m==="bk-b"){closeMenu();coverPhoto(bkId,"b");return}
  if(m==="bk-s"){const bk=books.find(x=>x.id===bkId);closeMenu();if(bk)openUrl(gi(bk.title+" "+bk.author+" kitap kapağı"));return}
@@ -533,14 +535,14 @@ function renderShelf(list){
  if(cur.length)rows.push(cur);
  $("list").innerHTML='<div class="case"><div class="inner">'+rows.map(r=>`<div class="shelf">${r.map(x=>spineHtml(x[0],x[1])).join("")}</div><div class="board"></div>`).join("")+'</div><div class="plinth"></div></div>'+(sel?card(sel):"");
 }
-async function cropSpine(b64,box){
+async function cropSpine(b64,box,relax){
  try{
   if(!Array.isArray(box)||box.length!==4)return null;
   const [y0,x0,y1,x1]=box.map(Number);if([y0,x0,y1,x1].some(v=>!isFinite(v)))return null;
   const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src="data:image/jpeg;base64,"+b64});
   const W=img.width,H=img.height,ax=Math.max(0,Math.min(x0,x1)),bx=Math.min(1000,Math.max(x0,x1)),ay=Math.max(0,Math.min(y0,y1)),by=Math.min(1000,Math.max(y0,y1));
   const sx=ax/1000*W,sy=ay/1000*H,sw=(bx-ax)/1000*W,sh=(by-ay)/1000*H;
-  if(sw<12||sh<40||sh/sw<2.2||sh/sw>14)return null;
+  const lo=relax?1.5:2.2,hi=relax?22:14;if(sw<10||sh<40||sh/sw<lo||sh/sw>hi)return null;
   const sc=Math.min(1,300/sh),c=document.createElement("canvas");c.width=Math.max(1,Math.round(sw*sc));c.height=Math.max(1,Math.round(sh*sc));
   c.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
   return{img:c.toDataURL("image/jpeg",.72),ar:sw/sh};
@@ -696,9 +698,9 @@ const http=async url=>{
  const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
 };
 const openUrl=u=>{let w=null;try{w=window.open(u,"_blank")}catch(e){}if(!w)location.href=u};
-let working=0;
-async function process(urls){working++;try{await processInner(urls)}finally{working--}}
-async function processInner(urls){
+let working=0,rescan=false,fbRs=false;
+async function process(urls,rs){working++;try{await processInner(urls,rs)}finally{working--}}
+async function processInner(urls,rs){
  let n=0,found=0,upd=0;const added=[];
  for(const [i,u] of urls.entries()){
   $("st").textContent=`Fotoğraf ${i+1}/${urls.length} okunuyor…`;
@@ -706,6 +708,8 @@ async function processInner(urls){
    const b64=await shrink(u),list=await read(b64);found+=list.length;
    for(const x of list){
     if(!x.title)continue;
+    if(rs){const k=tr2(x.title),ok=y=>{const t=tr2(y.title);return t===k||(k.length>=4&&t.length>=4&&(t.includes(k)||k.includes(t)))},ex=books.find(y=>!y.spimg&&ok(y));if(!ex)continue;
+     const cr=(await cropSpine(b64,x.box))||(await cropSpine(b64,x.box,true));if(cr){applySp(ex,x,cr);upd++;save();render()}continue}
     const ex=books.find(y=>y.title.toLowerCase()===x.title.toLowerCase());
     if(ex&&ex.spimg)continue;
     const cr=await cropSpine(b64,x.box);
@@ -716,14 +720,15 @@ async function processInner(urls){
    }
   }catch(e){$("st").textContent="Hata: "+e.message;return}
  }
+ if(rs){const miss=books.filter(b=>!b.spimg).length;$("st").textContent=`${found} sırt okundu, ${upd} kitaba sırt görüntüsü eklendi. Sırtı hâlâ olmayan: ${miss} kitap.`+(miss?" Eksik kitapların bulunduğu fotoğrafı tekrar seçebilirsin.":"");return}
  let r={ok:0,total:0};
  if(added.length){r=await enrichAll(added);added.forEach(b=>{if(b.sp)learnPub(b)});render()}
  $("st").textContent=found?`${n} yeni kitap eklendi (${found} sırt okundu)`+(n?`, bilgi ${r.ok}/${n}, kapak ${r.cv}/${n}`:"")+`. Toplam: ${books.length}`+(upd?` · ${upd} kitabın sırt görüntüsü eklendi`:"")+(lastModel?" · "+lastModel:""):"Fotoğrafta okunabilen kitap sırtı bulunamadı. Daha yakından, düz ve aydınlık çekmeyi dene.";
 }
 $("gal").onclick=async()=>{
- const C=P("Camera");if(!C)return $("fb").click();
+ const rs=rescan;rescan=false;fbRs=rs;const C=P("Camera");if(!C)return $("fb").click();
  try{const r=await C.pickImages({quality:85,limit:10});
-  process(await Promise.all(r.photos.map(p=>toDataUrl(p.webPath))))}
+  process(await Promise.all(r.photos.map(p=>toDataUrl(p.webPath))),rs)}
  catch(e){const m=String((e&&e.message)||e);if(/cancel|iptal/i.test(m))return;$("st").textContent="Galeri eklentisi açılamadı ("+m+"). Dosya seçici açılıyor…";$("fb").click()}
 };
 $("cam").onclick=async()=>{
@@ -742,7 +747,7 @@ $("cam").onclick=async()=>{
  $("alt").style.display="block";
 };
 $("fc").onchange=async e=>{$("alt").style.display="none";process(await Promise.all([...e.target.files].map(f=>toDataUrl(URL.createObjectURL(f)))))};
-$("fb").onchange=async e=>{process(await Promise.all([...e.target.files].map(f=>toDataUrl(URL.createObjectURL(f)))))};
+$("fb").onchange=async e=>{const rs=fbRs;fbRs=false;process(await Promise.all([...e.target.files].map(f=>toDataUrl(URL.createObjectURL(f)))),rs)};
 let pending=null;
 async function setCover(id,side,url){
  const b=books.find(x=>x.id===id);if(!b)return;
@@ -789,6 +794,13 @@ $("e-save").onclick=()=>{
 $("e-del").onclick=()=>{
  if(!delArm){delArm=true;$("e-del").textContent="Emin misin? Sil";return}
  books=books.filter(x=>x.id!==editId);save();render();closeEdit();$("st").textContent="Kitap silindi.";
+};
+$("resp").onclick=()=>{
+ if(working||enriching)return $("st").textContent="Bir işlem sürüyor, bitmesini bekle.";
+ const n=books.filter(b=>!b.spimg).length;
+ if(!books.length)return $("st").textContent="Önce kitap ekle.";
+ if(!n)return $("st").textContent="Tüm kitapların sırt görüntüsü var.";
+ $("st").textContent=n+" kitabın sırt görüntüsü eksik. Bu kitapların sırtlarının olduğu fotoğrafı seç.";rescan=true;$("gal").click();
 };
 $("fill").onclick=async()=>{
  const todo=books.filter(b=>!b.desc||!b.front||!b.pages);
