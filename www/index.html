@@ -106,7 +106,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="tabs"><button class="tab on" id="t-all">Tümü</button><button class="tab" id="t-fav">Favoriler</button></div>
 <div id="cnt"></div>
 <div id="list"></div>
-<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 28</div>
+<div style="text-align:center;color:var(--mu);font-size:11px;margin-top:20px">Sürüm 29</div>
 <input type="file" id="fb" accept="image/*" multiple hidden>
 <input type="file" id="fr" accept=".json,application/json,text/plain" hidden>
 </main>
@@ -164,7 +164,7 @@ function menuView(v,arg){
    +mrow("theme","i-sun","Görünüm",THEMES[meta.theme||"auto"])
    +mrow("test","i-plug","Bağlantıyı test et","")
    +mrow("clear","i-broom","Önbelleği sıfırla","Model listesini yeniden al")
-   +mrow("about","i-info","Hakkında","Sürüm 28")
+   +mrow("about","i-info","Hakkında","Sürüm 29")
    +'<div class="mbtns"><button class="mbtn g" data-m="x">Kapat</button></div>';
  }else if(v==="lists"){
   h='<div class="mh"><b>Listelerim</b></div>'+meta.lists.map(l=>`<button class="mrow${l.id===meta.active?" act":""}" data-m="go" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#${l.id===meta.active?"i-check":"i-book"}"/></svg></span><span><b>${ea(l.name)}</b><small>${l.id===meta.active?books.length:(l.n||0)} kitap</small></span></button>`).join("")+'<div class="mbtns">'+back+'<button class="mbtn" data-m="new">+ Yeni liste</button></div>';
@@ -188,7 +188,7 @@ function menuView(v,arg){
   const top=(f)=>{const m={};books.forEach(b=>{const k=(b[f]||"").trim();if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>ea(x[0])+" ("+x[1]+")").join(", ")||"—"};
   h='<div class="mh"><b>İstatistikler</b><span>'+ea(L.name)+'</span></div><div class="mst"><div><b>'+n+'</b><span>kitap</span></div><div><b>'+fv+'</b><span>favori</span></div><div><b>'+pg.toLocaleString("tr-TR")+'</b><span>toplam sayfa (≈)</span></div><div><b>'+wc+'/'+n+'</b><span>kapağı olan</span></div></div><div class="mtop"><b>En çok yazar:</b> '+top("author")+'<br><b>En çok yayınevi:</b> '+top("publisher")+'<br><b>Sayfa sayısı bilinen:</b> '+wp+'/'+n+' · <b>Özeti olan:</b> '+wd+'/'+n+'</div><div class="mbtns">'+back+'</div>';
  }else if(v==="about"){
-  h='<div class="mh"><b>Kitappla</b><span>Sürüm 28</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
+  h='<div class="mh"><b>Kitappla</b><span>Sürüm 29</span></div><div class="mmsg">Kitap sırtı fotoğraflarını okuyup kitaplığını listeler.<br><br><b>Gizlilik:</b> Listelerin ve kapak fotoğrafların yalnızca bu cihazda saklanır. Kitap sırtı fotoğrafı, kitapları okumak için Google Gemini yapay zekâ servisine gönderilir; bilgi tamamlama için kitap adı ve yazar bilgisi Google Books, Open Library ve iTunes gibi kitap servislerine sorulur. Hesap açmak gerekmez.</div><div class="mbtns">'+back+'</div>';
  }else if(v==="merge"){
   const o=meta.lists.filter(l=>l.id!==meta.active);
   h='<div class="mh"><b>Listeleri birleştir</b></div><div class="mmsg">Seçtiğin listenin kitapları <b>'+ea(L.name)+'</b> listesine eklenir. Aynı kitaptan (ad + yazar) varsa tekrar eklenmez.</div>'+o.map(l=>`<button class="mrow" data-m="merge-ok" data-id="${l.id}"><span class="mi"><svg class="ic"><use href="#i-merge"/></svg></span><span><b>${ea(l.name)}</b><small>${l.n||0} kitap</small></span></button>`).join("")+'<label class="mmsg" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mg-del" style="width:auto"'+(mgDel?" checked":"")+'>Birleştirdikten sonra seçilen listeyi sil</label><div class="mbtns">'+back+'</div>';
@@ -509,9 +509,14 @@ async function gsearch(T,A){
  if(!hasAccess())throw new Error("sunucu yok");
  const body={contents:[{parts:[{text:'1000kitap.com sitesinde şu kitabın sayfasını Google araması ile bul: "'+T+'"'+(A?' yazar: '+A:'')+'. Yalnızca sayfanın tam adresini yaz (https://1000kitap.com/kitap/ad--sayı biçiminde). Bulamazsan BULUNAMADI yaz.'}]}],tools:[{google_search:{}}]};
  let last="";
- for(const m of (await modelOrder()).slice(0,2)){
+ for(const m of (await modelOrder()).slice(0,4)){
   let r,j;
-  try{r=await genReq(m,body,40000);j=await r.json().catch(()=>({}))}catch(e){last=m+": "+e.message;continue}
+  for(let a=0;a<2;a++){
+   try{r=await genReq(m,body,40000);j=await r.json().catch(()=>({}))}catch(e){last=m+": "+e.message;r=null;break}
+   if((r.status===429||r.status===503)&&a===0){await sleep(3000);continue}
+   break;
+  }
+  if(!r)continue;
   if(!r.ok){last=m+": HTTP "+r.status+" "+((j.error&&j.error.message)||"").slice(0,60);continue}
   const c=(j.candidates||[])[0]||{},txt=((c.content&&c.content.parts)||[]).map(p=>p.text||"").join(" ");
   let l=kcand(txt);if(l.length)return kbest(l,T);
@@ -527,7 +532,8 @@ async function gsearch(T,A){
 async function open1000(b,fallback){
  if(!b)return openUrl(fallback);
  const T=cleanT(b.title)||b.title,q="site:1000kitap.com/kitap "+T+" "+(b.author||""),en=encodeURIComponent(q),why=[];
- const go1=f=>{$("st").textContent="";openUrl("https://1000kitap.com/kitap/"+f)};
+ const go1=(f,keep)=>{$("st").textContent="";if(keep){b.k1000=f;save()}openUrl("https://1000kitap.com/kitap/"+f)};
+ if(b.k1000){go1(b.k1000);return}
  const steps=[
   ["Yapay zekâ",async()=>gsearch(T,b.author||"")],
   ["Google 1",async()=>lucky(fallback,MUA)],
@@ -540,7 +546,7 @@ async function open1000(b,fallback){
  ];
  for(const [n,fn] of steps){
   $("st").textContent="1000Kitap sayfası aranıyor… ("+n+")";
-  try{const f=await fn();if(f){go1(f);return}why.push(n+": sonuç yok")}catch(e){why.push(n+": "+((e&&e.message)||e))}
+  try{const f=await fn();if(f){go1(f,true);return}why.push(n+": sonuç yok")}catch(e){why.push(n+": "+((e&&e.message)||e))}
  }
  $("st").textContent="Doğrudan bağlantı bulunamadı → "+why.join(" | ")+". Google açılıyor…";
  openUrl(fallback);
